@@ -6,7 +6,7 @@ A research project investigating whether a **Temporal Convolutional Network (TCN
 
 ---
 
-## 1. The Idea Behind This Project (In Plain English)
+## 1. The Idea Behind This Project 
 
 ### What is Pairs Trading?
 Imagine two cryptocurrencies that usually move together. When one suddenly surges or drops while the other lags behind, a **pairs-trading strategy** bets that the divergence is temporary—buying the lagging coin and shorting the leading coin until their relationship reverts toward normal.
