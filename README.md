@@ -1,4 +1,3 @@
-
 # TCN-Based Temporal Learning for Cryptocurrency Pairs Trading
 
 A research project investigating whether a **Temporal Convolutional Network (TCN)** can learn temporal patterns from **multifractal cross-correlation features (MFDCCA)** to improve cryptocurrency pair selection after removing broad market movements through **CAPM-based market filtering**.
@@ -108,21 +107,17 @@ Cryptocurrency Price Data
 
 ### 3.1 Log Returns
 
-Let \(P_{i,t}\) denote the price of cryptocurrency \(i\) at time \(t\).
+Let $P_{i,t}$ denote the price of cryptocurrency $i$ at time $t$.
 
 The logarithmic return is:
 
-\[
-r_{i,t}
-=
-\ln\left(\frac{P_{i,t}}{P_{i,t-1}}\right)
-\]
+$$r_{i,t} = \ln\left(\frac{P_{i,t}}{P_{i,t-1}}\right)$$
 
 where:
 
-- \(P_{i,t}\) is the price of asset \(i\) at time \(t\)
-- \(P_{i,t-1}\) is the previous price
-- \(r_{i,t}\) is the log return
+- $P_{i,t}$ is the price of asset $i$ at time $t$
+- $P_{i,t-1}$ is the previous price
+- $r_{i,t}$ is the log return
 
 Log returns provide a convenient representation of price changes for financial time-series analysis.
 
@@ -132,39 +127,21 @@ Log returns provide a convenient representation of price changes for financial t
 
 For each cryptocurrency, the return is modeled using a single-index market model:
 
-\[
-r_{i,t}
-=
-\alpha_i
-+
-\beta_i r_{m,t}
-+
-\epsilon_{i,t}
-\]
+$$r_{i,t} = \alpha_i + \beta_i r_{m,t} + \epsilon_{i,t}$$
 
 where:
 
-- \(r_{i,t}\) is the return of cryptocurrency \(i\)
-- \(r_{m,t}\) is the market proxy return
-- \(\alpha_i\) is the asset-specific intercept
-- \(\beta_i\) is the market sensitivity
-- \(\epsilon_{i,t}\) is the residual return
+- $r_{i,t}$ is the return of cryptocurrency $i$
+- $r_{m,t}$ is the market proxy return
+- $\alpha_i$ is the asset-specific intercept
+- $\beta_i$ is the market sensitivity
+- $\epsilon_{i,t}$ is the residual return
 
 The model is estimated over a rolling historical window.
 
 The residual return is calculated as:
 
-\[
-\epsilon_{i,t}
-=
-r_{i,t}
--
-\left(
-\hat{\alpha}_i
-+
-\hat{\beta}_i r_{m,t}
-\right)
-\]
+$$\epsilon_{i,t} = r_{i,t} - \left(\hat{\alpha}_i + \hat{\beta}_i r_{m,t}\right)$$
 
 The residual series represents the return component not explained by the fitted market model.
 
@@ -180,36 +157,25 @@ The purpose of this stage is to reduce broad market-related movements before ana
 
 Multifractal Detrended Cross-Correlation Analysis (MFDCCA) is a statistical method for investigating cross-correlations between two non-stationary time series across multiple temporal scales.
 
-For a cryptocurrency pair \((i,j)\), MFDCCA is applied to the CAPM-filtered residual return series:
+For a cryptocurrency pair $(i,j)$, MFDCCA is applied to the CAPM-filtered residual return series:
 
-\[
-\epsilon_{i,t}
-\quad \text{and} \quad
-\epsilon_{j,t}
-\]
+$$\epsilon_{i,t} \quad \text{and} \quad \epsilon_{j,t}$$
 
 The method examines how the cross-correlation structure changes with the observation scale and moment order.
 
 #### Step 1: Construct the cumulative profile
 
-For a residual return series \(\epsilon_t\), the cumulative profile is:
+For a residual return series $\epsilon_t$, the cumulative profile is:
 
-\[
-Y(k)
-=
-\sum_{t=1}^{k}
-\left(
-\epsilon_t-\bar{\epsilon}
-\right)
-\]
+$$Y(k) = \sum_{t=1}^{k} \left(\epsilon_t - \bar{\epsilon}\right)$$
 
 where:
 
-- \(Y(k)\) is the cumulative profile
-- \(\bar{\epsilon}\) is the mean residual return
-- \(k\) is the time index
+- $Y(k)$ is the cumulative profile
+- $\bar{\epsilon}$ is the mean residual return
+- $k$ is the time index
 
-The profiles are divided into segments of length \(s\).
+The profiles are divided into segments of length $s$.
 
 #### Step 2: Local detrending
 
@@ -221,60 +187,40 @@ This step reduces the influence of local trends when estimating cross-correlatio
 
 #### Step 3: q-order fluctuation function
 
-The q-order cross-fluctuation function is calculated across selected moment orders \(q\) and scales \(s\).
+The q-order cross-fluctuation function is calculated across selected moment orders $q$ and scales $s$.
 
 Its scaling behavior is represented by:
 
-\[
-F_{xy}(q,s)
-\propto
-s^{h_{xy}(q)}
-\]
+$$F_{xy}(q,s) \propto s^{h_{xy}(q)}$$
 
 where:
 
-- \(F_{xy}(q,s)\) is the q-order cross-fluctuation function
-- \(q\) is the moment order
-- \(s\) is the temporal scale
-- \(h_{xy}(q)\) is the generalized cross-correlation scaling exponent
+- $F_{xy}(q,s)$ is the q-order cross-fluctuation function
+- $q$ is the moment order
+- $s$ is the temporal scale
+- $h_{xy}(q)$ is the generalized cross-correlation scaling exponent
 
 The scaling exponent describes how cross-fluctuations change with the observation scale.
 
-When the scaling exponent varies with \(q\), the cross-correlation structure may exhibit multifractal behavior.
+When the scaling exponent varies with $q$, the cross-correlation structure may exhibit multifractal behavior.
 
 #### Step 4: Multifractal spectrum
 
 The generalized scaling exponent is used to obtain the mass exponent:
 
-\[
-\tau_{xy}(q)
-=
-q h_{xy}(q)-1
-\]
+$$\tau_{xy}(q) = q h_{xy}(q) - 1$$
 
 The singularity strength is obtained through the Legendre transformation:
 
-\[
-\alpha(q)
-=
-\frac{d\tau_{xy}(q)}{dq}
-\]
+$$\alpha(q) = \frac{d\tau_{xy}(q)}{dq}$$
 
 The multifractal spectrum is:
 
-\[
-f(\alpha)
-=
-q\alpha-\tau_{xy}(q)
-\]
+$$f(\alpha) = q\alpha - \tau_{xy}(q)$$
 
 The spectrum width is:
 
-\[
-\Delta\alpha
-=
-\alpha_{\max}-\alpha_{\min}
-\]
+$$\Delta\alpha = \alpha_{\max} - \alpha_{\min}$$
 
 The spectrum width summarizes the range of estimated singularity strengths.
 
@@ -284,9 +230,9 @@ The framework uses six statistical feature values per pair and time step.
 
 The feature set includes multifractal characteristics such as:
 
-- Generalized Hurst scaling information \(H\)
-- Scaling-exponent differences \(\Delta H\)
-- Multifractal spectrum width \(\Delta\alpha\)
+- Generalized Hurst scaling information $H$
+- Scaling-exponent differences $\Delta H$
+- Multifractal spectrum width $\Delta\alpha$
 - Additional feature values defined by the implementation
 
 The exact feature construction is determined by the feature-extraction code.
@@ -303,46 +249,28 @@ A neural network transforms input data through a sequence of mathematical operat
 
 A general neural-network layer can be expressed as:
 
-\[
-\mathbf{h}^{(l)}
-=
-\sigma
-\left(
-\mathbf{W}^{(l)}
-\mathbf{h}^{(l-1)}
-+
-\mathbf{b}^{(l)}
-\right)
-\]
+$$\mathbf{h}^{(l)} = \sigma\left(\mathbf{W}^{(l)}\mathbf{h}^{(l-1)} + \mathbf{b}^{(l)}\right)$$
 
 where:
 
-- \(\mathbf{h}^{(l-1)}\) is the input to layer \(l\)
-- \(\mathbf{W}^{(l)}\) is the learnable weight matrix
-- \(\mathbf{b}^{(l)}\) is the bias vector
-- \(\sigma\) is a nonlinear activation function
-- \(\mathbf{h}^{(l)}\) is the layer output
+- $\mathbf{h}^{(l-1)}$ is the input to layer $l$
+- $\mathbf{W}^{(l)}$ is the learnable weight matrix
+- $\mathbf{b}^{(l)}$ is the bias vector
+- $\sigma$ is a nonlinear activation function
+- $\mathbf{h}^{(l)}$ is the layer output
 
 During training, the model learns its parameters by minimizing a loss function.
 
 A general optimization update is:
 
-\[
-\theta_{k+1}
-=
-\theta_k
--
-\eta
-\nabla_{\theta}
-\mathcal{L}(\theta_k)
-\]
+$$\theta_{k+1} = \theta_k - \eta \nabla_{\theta}\mathcal{L}(\theta_k)$$
 
 where:
 
-- \(\theta\) represents model parameters
-- \(\eta\) is the learning rate
-- \(\mathcal{L}\) is the training loss
-- \(\nabla_{\theta}\mathcal{L}\) is the gradient of the loss
+- $\theta$ represents model parameters
+- $\eta$ is the learning rate
+- $\mathcal{L}$ is the training loss
+- $\nabla_{\theta}\mathcal{L}$ is the gradient of the loss
 
 The gradient is calculated using backpropagation.
 
@@ -367,19 +295,14 @@ The TCN in this project uses:
 
 A one-dimensional temporal convolution can be represented as:
 
-\[
-y_t
-=
-\sum_{j=0}^{K-1}
-w_j x_{t-j}
-\]
+$$y_t = \sum_{j=0}^{K-1} w_j x_{t-j}$$
 
 where:
 
-- \(x_t\) is the input at time \(t\)
-- \(w_j\) are learnable filter weights
-- \(K\) is the kernel size
-- \(y_t\) is the convolution output
+- $x_t$ is the input at time $t$
+- $w_j$ are learnable filter weights
+- $K$ is the kernel size
+- $y_t$ is the convolution output
 
 The convolutional filter learns which combinations of historical observations are useful for the model.
 
@@ -387,22 +310,17 @@ The convolutional filter learns which combinations of historical observations ar
 
 ### 5.2 Causal Convolution
 
-Causal convolution ensures that the output at time \(t\) depends only on current and previous observations.
+Causal convolution ensures that the output at time $t$ depends only on current and previous observations.
 
 It does not use future observations.
 
 A causal dilated convolution can be written as:
 
-\[
-y_t
-=
-\sum_{j=0}^{K-1}
-w_j x_{t-dj}
-\]
+$$y_t = \sum_{j=0}^{K-1} w_j x_{t-dj}$$
 
-where \(d\) is the dilation factor.
+where $d$ is the dilation factor.
 
-The input indices refer only to time steps at or before \(t\).
+The input indices refer only to time steps at or before $t$.
 
 This structure is important for financial time-series modeling because a trading decision must not use information that was unavailable at the decision time.
 
@@ -414,17 +332,15 @@ Dilated convolution expands the spacing between filter elements.
 
 The implementation uses dilation settings:
 
-\[
-d \in \{1,2,4\}
-\]
+$$d \in \{1,2,4\}$$
 
 These dilation levels allow the model to examine temporal relationships at different distances.
 
 For example:
 
-- \(d=1\): examines adjacent time steps
-- \(d=2\): examines observations separated by two time steps
-- \(d=4\): examines observations separated by four time steps
+- $d=1$: examines adjacent time steps
+- $d=2$: examines observations separated by two time steps
+- $d=4$: examines observations separated by four time steps
 
 Dilated convolution expands the temporal context without requiring a very deep network.
 
@@ -434,32 +350,15 @@ Dilated convolution expands the temporal context without requiring a very deep n
 
 The receptive field is the number of input time steps that can influence a particular output.
 
-For a stack of convolutional layers with kernel size \(K\) and dilation values \(d_1,d_2,\ldots,d_L\), the receptive field is:
+For a stack of convolutional layers with kernel size $K$ and dilation values $d_1,d_2,\ldots,d_L$, the receptive field is:
 
-\[
-R
-=
-1
-+
-(K-1)
-\sum_{l=1}^{L}d_l
-\]
+$$R = 1 + (K-1)\sum_{l=1}^{L}d_l$$
 
-For example, with kernel size \(K=3\) and dilation values \(1,2,4\), assuming one convolution per dilation level:
+For example, with kernel size $K=3$ and dilation values $1,2,4$, assuming one convolution per dilation level:
 
-\[
-R
-=
-1+(3-1)(1+2+4)
-\]
+$$R = 1 + (3-1)(1+2+4)$$
 
-\[
-R
-=
-1+14
-=
-15
-\]
+$$R = 1 + 14 = 15$$
 
 If each temporal block contains multiple convolutional layers, the receptive field must account for every convolutional layer in the actual architecture.
 
@@ -473,19 +372,13 @@ Residual connections provide a shortcut path through a neural-network block.
 
 A residual block can be represented as:
 
-\[
-\mathbf{z}
-=
-\mathcal{F}(\mathbf{x})
-+
-\mathbf{x}
-\]
+$$\mathbf{z} = \mathcal{F}(\mathbf{x}) + \mathbf{x}$$
 
 where:
 
-- \(\mathbf{x}\) is the block input
-- \(\mathcal{F}(\mathbf{x})\) is the learned transformation
-- \(\mathbf{z}\) is the block output
+- $\mathbf{x}$ is the block input
+- $\mathcal{F}(\mathbf{x})$ is the learned transformation
+- $\mathbf{z}$ is the block output
 
 If input and output dimensions differ, a projection can be used to match their dimensions.
 
@@ -501,24 +394,16 @@ It receives sequences of MFDCCA-derived features calculated from historical CAPM
 
 The input representation is:
 
-\[
-\mathbf{X}
-\in
-\mathbb{R}^{T\times F}
-\]
+$$\mathbf{X} \in \mathbb{R}^{T\times F}$$
 
 where:
 
-- \(T=8\) is the sequence length
-- \(F=6\) is the feature dimension
+- $T=8$ is the sequence length
+- $F=6$ is the feature dimension
 
 Therefore:
 
-\[
-\mathbf{X}
-\in
-\mathbb{R}^{8\times6}
-\]
+$$\mathbf{X} \in \mathbb{R}^{8\times6}$$
 
 Each row represents one historical feature observation, and each column represents one feature.
 
@@ -657,7 +542,7 @@ The findings suggest that temporal learning may have a different role in trading
 ### Clone the Repository
 
 ```bash
-git clone https://github.com/AniLabThapa/TCN-Pairs-Trading.git
+git clone [https://github.com/AniLabThapa/TCN-Pairs-Trading.git](https://github.com/AniLabThapa/TCN-Pairs-Trading.git)
 cd TCN-Pairs-Trading
 ```
 
