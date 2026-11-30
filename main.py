@@ -173,18 +173,44 @@ def evaluate_all_cases(
 
 
 def select_best_case(df: pd.DataFrame, method: str) -> Dict[str, Any]:
-    best_row = df.loc[df["Sharpe_Ratio"].idxmax()]
-    params = CONFIG["parameter_grids"].get(method, {}).keys()
-    best_params = {k: best_row[k] for k in params if k in best_row}
+    if df.empty:
+        raise ValueError(f"No evaluation results available for {method}")
 
-    out_dir = Path(CONFIG["results_dir"]) / "full_period" / method
+    if "Sharpe_Ratio" not in df.columns:
+        raise KeyError("Sharpe_Ratio column not found")
 
-    best_row_clean = best_row.drop(labels=["Daily_Return_Series"], errors="ignore")
-    pd.DataFrame([best_row_clean]).to_csv(out_dir / "best_case.csv", index=False)
+    # Preserve the original maximum-Sharpe selection.
+    sharpe_values = pd.to_numeric(df["Sharpe_Ratio"], errors="coerce")
+
+    if sharpe_values.isna().all():
+        raise ValueError(f"No valid Sharpe_Ratio values for {method}")
+
+    best_position = int(sharpe_values.fillna(float("-inf")).to_numpy().argmax())
+
+    # Select the best row by integer position.
+    best_row = df.iloc[best_position]
+
+    # Explicitly convert parameter names to strings.
+    params = [str(k) for k in CONFIG["parameter_grids"].get(method, {}).keys()]
+
+    best_params = {k: best_row.loc[k] for k in params if k in best_row.index}
+
+    out_dir = ensure_dir(Path(CONFIG["results_dir"]) / "full_period" / method)
+
+    best_row_clean = best_row.drop(
+        labels=["Daily_Return_Series"],
+        errors="ignore",
+    )
+
+    pd.DataFrame([best_row_clean]).to_csv(
+        out_dir / "best_case.csv",
+        index=False,
+    )
 
     logger.info(f"Best {method.upper()} params: {best_params}")
 
-    result: Dict[str, Any] = {str(k): best_row[k] for k in best_row.index}
+    result: Dict[str, Any] = {str(k): value for k, value in best_row.items()}
+
     return result
 
 

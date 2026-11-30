@@ -158,8 +158,8 @@ def run_sensitivity_analysis(
                     "Sharpe_Ratio": metrics.get("Sharpe_Ratio", 0.0),
                     "Sortino_Ratio": metrics.get("Sortino_Ratio", 0.0),
                     "Max_Drawdown_%": metrics.get("Max_Drawdown_%", 0.0),
+                    "Win_Rate_%": metrics.get("Win_Rate_%", 0.0),
                     "Profit_Factor": metrics.get("Profit_Factor", 0.0),
-                    "Calmar_Ratio": metrics.get("Calmar_Ratio", 0.0),
                 }
                 results.append(result_dict)
 
@@ -173,8 +173,8 @@ def run_sensitivity_analysis(
                     "Sharpe_Ratio": 0.0,
                     "Sortino_Ratio": 0.0,
                     "Max_Drawdown_%": 0.0,
+                    "Win_Rate_%": 0.0,
                     "Profit_Factor": 0.0,
-                    "Calmar_Ratio": 0.0,
                 }
                 results.append(result_dict)
 
@@ -185,9 +185,15 @@ def run_sensitivity_analysis(
             df.to_csv(csv_path, index=False)
 
             logger.info(f"\n  ✅ Saved: {csv_path.name}")
+
+            # Find the row with the maximum Sharpe ratio.
+            best_position = int(df["Sharpe_Ratio"].to_numpy().argmax())
+
+            best_sharpe = df.iloc[best_position]["Sharpe_Ratio"]
+            best_value = df.iloc[best_position][param_name]
+
             logger.info(
-                f"     Best Sharpe: {df['Sharpe_Ratio'].max():.4f} "
-                f"at {param_name}={df.loc[df['Sharpe_Ratio'].idxmax(), param_name]}"
+                f"     Best Sharpe: {best_sharpe:.4f} " f"at {param_name}={best_value}"
             )
 
     logger.info(f"\n{'='*80}")
