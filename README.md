@@ -1,47 +1,51 @@
-# Temporal Learning of Multifractal Cross-Correlation Features for Cryptocurrency Pairs Trading with CAPM Filtering
+# TCN-Based Temporal Learning for Cryptocurrency Pairs Trading
 
-A research implementation of a cryptocurrency pairs-trading framework that combines **CAPM market filtering**, **multifractal cross-correlation features**, and a **Temporal Convolutional Network (TCN)** for learning from the temporal evolution of pair characteristics.
+A research project exploring whether **deep learning with a Temporal Convolutional Network (TCN)** can learn useful temporal patterns from **multifractal cross-correlation features** for cryptocurrency pairs trading.
 
-This repository extends the MFDCCA-based framework by introducing a temporal-learning stage. The TCN uses sequences of previously computed multifractal features to evaluate candidate cryptocurrency pairs. It is designed as an additional temporal filter, rather than a replacement for the underlying MFDCCA methodology.
+The project builds on a CAPM-filtered MFDCCA framework. Rather than replacing the original market-filtering and multifractal analysis, the TCN is introduced as an additional temporal-learning component that evaluates sequences of pair features.
 
-## Research Overview
+> **Research question:** Can a deep learning model learn from the recent evolution of multifractal pair features and use that temporal information to rank or filter candidate pairs?
 
-Cryptocurrency returns contain both market-wide movements and asset-specific dynamics. The framework first removes the common market component using a single-index market model. MFDCCA is then applied to market-filtered residual returns to characterize nonlinear, scale-dependent cross-correlation structure between cryptocurrency pairs.
+---
 
-The TCN extension adds temporal context: instead of relying only on a single week's feature values, the model receives a sequence of recent multifractal features and learns patterns across time.
+## 1. Project at a Glance
 
-## Research Pipeline
+The framework combines three main ideas:
+
+| Component | What it does | Why it is used |
+|---|---|---|
+| CAPM / single-index market filtering | Removes the estimated common market component from each cryptocurrency return | Helps focus the analysis on asset-specific return dynamics |
+| MFDCCA | Measures cross-correlation characteristics across time scales and fluctuation orders | Captures dependence patterns that ordinary correlation may not describe |
+| TCN | Learns patterns from sequences of recent MFDCCA features | Adds temporal context to pair evaluation |
+
+The overall workflow is:
 
 ```text
-Cryptocurrency Prices
+Cryptocurrency prices
         |
         v
-Return Series
+Calculate returns
         |
         v
-Single-Index Market Model (CAPM Filtering)
+CAPM / single-index market filtering
         |
         v
-Market-Filtered Residual Returns
+Market-filtered residual returns
         |
         v
-Rolling MFDCCA Feature Extraction
-        |
-        +--> Generalized Hurst / dependence features
-        +--> Multifractal spectrum differences
-        +--> Feature changes over time
+Rolling MFDCCA feature extraction
         |
         v
-Temporal Feature Sequences
+Build a sequence of recent pair features
         |
         v
 Temporal Convolutional Network (TCN)
         |
         v
-Pair Ranking / Temporal Gate
+Pair score / ranking / temporal gate
         |
         v
-Pairs-Trading Strategy
+Pairs-trading strategy
         |
         v
-Out-of-Sample Evaluation
+Out-of-sample performance evaluation
